@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_blue">#1565C0</color>
+    <color name="brand_blue_dark">#0D47A1</color>
+    <color name="ic_launcher_background">#1565C0</color>
+    <color name="nekoclick_background">#F7F9FC</color>
+    <color name="nekoclick_background_dark">#101418</color>
+</resources>

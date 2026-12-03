@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NekoClick</string>
+    <string name="app_version">v%1$s</string>
+
+    <!-- Top bar actions -->
+    <string name="action_check_update">检查更新</string>
+    <string name="action_settings">设置</string>
+    <string name="action_about">关于</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_ok">知道了</string>
+    <string name="action_retry">重试</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_label">NekoClick 无障碍服务</string>
+    <string name="accessibility_service_description">用于执行你编排的点击、长按、滑动和导航操作。NekoClick 不会读取屏幕内容，也不会采集或上传任何个人数据。</string>
+    <string name="accessibility_connected_title">无障碍服务已开启</string>
+    <string name="accessibility_connected_desc">可以执行点击、长按、滑动和返回 / 主页 / 最近任务操作</string>
+    <string name="accessibility_disconnected_title">无障碍服务未开启</string>
+    <string name="accessibility_disconnected_desc">需要开启无障碍服务才能执行计划。NekoClick 不读取屏幕内容，不采集也不上传任何数据。</string>
+    <string name="accessibility_open_settings">去开启</string>
+    <string name="accessibility_open_system_settings">系统设置</string>
+
+    <!-- Overlay -->
+    <string name="overlay_title">悬浮窗控制</string>
+    <string name="overlay_desc">在其他应用上显示可拖动的执行按钮</string>
+    <string name="overlay_enabled">已显示</string>
+    <string name="overlay_disabled">已关闭</string>
+    <string name="overlay_requires_accessibility">开启无障碍服务后才会显示</string>
+    <string name="overlay_content_start">开始执行计划</string>
+    <string name="overlay_content_stop">停止执行计划</string>
+    <string name="toast_overlay_enabled">悬浮窗已显示</string>
+    <string name="toast_overlay_disabled">悬浮窗已关闭</string>
+    <string name="toast_overlay_waiting">已启用，开启无障碍服务后显示</string>
+
+    <!-- Plan -->
+    <string name="plan_section_title">操作计划</string>
+    <string name="plan_name_label">计划名称</string>
+    <string name="plan_name_placeholder">例如：每日签到</string>
+    <string name="plan_default_name">我的计划</string>
+    <string name="plan_operations_count">%1$d 个操作</string>
+    <string name="plan_import">导入</string>
+    <string name="plan_export">导出</string>
+    <string name="plan_clear">清空</string>
+    <string name="plan_clear_confirm_title">清空操作计划？</string>
+    <string name="plan_clear_confirm_message">所有操作步骤都会被删除，此操作无法撤销。</string>
+    <string name="plan_clear_confirm_action">清空</string>
+    <string name="plan_empty_title">还没有操作</string>
+    <string name="plan_empty_message">点击“添加操作”开始编排计划。</string>
+    <string name="plan_add_operation">添加操作</string>
+    <string name="plan_running_lock">执行期间无法编辑，停止后可继续修改。</string>
+    <string name="list_separator">、</string>
+
+    <!-- Operations -->
+    <string name="op_click">单击</string>
+    <string name="op_double_click">双击</string>
+    <string name="op_long_press">长按</string>
+    <string name="op_swipe">滑动</string>
+    <string name="op_delay">延迟</string>
+    <string name="op_back">返回键</string>
+    <string name="op_home">主页键</string>
+    <string name="op_recents">最近任务</string>
+    <string name="op_no_parameters">该操作不需要参数</string>
+    <string name="param_x">X 坐标</string>
+    <string name="param_y">Y 坐标</string>
+    <string name="param_start_x">起点 X</string>
+    <string name="param_start_y">起点 Y</string>
+    <string name="param_end_x">终点 X</string>
+    <string name="param_end_y">终点 Y</string>
+    <string name="param_swipe_duration">滑动时长（毫秒）</string>
+    <string name="param_delay_seconds">延迟（秒）</string>
+    <string name="action_pick">拾取</string>
+    <string name="action_pick_start">拾取起点</string>
+    <string name="action_pick_end">拾取终点</string>
+    <string name="point_start">起点</string>
+    <string name="point_end">终点</string>
+    <string name="action_move_up">上移</string>
+    <string name="action_move_down">下移</string>
+    <string name="action_duplicate">复制</string>
+    <string name="action_delete">删除</string>
+    <string name="step_number">第 %1$d 步</string>
+
+    <!-- Execution -->
+    <string name="repeat_count_label">重复次数</string>
+    <string name="execute">执行</string>
+    <string name="stop">停止</string>
+    <string name="stopping">正在停止…</string>
+    <string name="status_ready">就绪</string>
+    <string name="status_running">执行中</string>
+    <string name="status_step">第 %1$d / %2$d 步</string>
+    <string name="status_current_operation">当前：%1$s</string>
+    <string name="status_round">第 %1$d / %2$d 轮</string>
+    <string name="status_idle_hint">编辑好计划后点击“执行”</string>
+    <string name="toast_plan_empty">没有可执行的操作，请先添加操作</string>
+    <string name="toast_plan_invalid">请先补全第 %1$d 步（%2$s）的参数</string>
+    <string name="toast_execution_stopped">正在停止执行</string>
+    <string name="toast_service_not_connected">无障碍服务未连接，无法执行</string>
+    <string name="cannot_execute_title">无法执行</string>
+    <string name="invalid_repeat_count">重复次数需为 1–9999 的整数</string>
+    <string name="toast_open_settings_failed">无法打开系统设置</string>
+    <string name="completion_title">执行完成</string>
+    <string name="completion_stopped_title">执行已停止</string>
+    <string name="completion_summary">成功 %1$d 个 · 失败 %2$d 个</string>
+    <string name="completion_errors_title">失败详情</string>
+    <string name="completion_error_item">• %1$s</string>
+    <string name="completion_ok">知道了</string>
+    <string name="validation_incomplete">第 %1$d 步（%2$s）的参数不完整或格式不正确</string>
+    <string name="execution_step_failed">第 %1$d 步执行失败：%2$s</string>
+    <string name="error_gesture_timeout">手势执行超时</string>
+    <string name="error_gesture_cancelled">手势被系统取消</string>
+    <string name="error_gesture_failed">系统拒绝执行手势</string>
+    <string name="error_global_action_failed">导航操作失败</string>
+    <string name="error_coordinate_out_of_bounds">坐标超出屏幕范围</string>
+    <string name="error_unknown">未知错误</string>
+
+    <!-- Leaving while running -->
+    <string name="leave_running_title">计划正在执行</string>
+    <string name="leave_running_message">你可以让计划在后台继续执行（若已开启悬浮窗，可在其他应用上控制），或立即停止。</string>
+    <string name="leave_running_stay">留在页面</string>
+    <string name="leave_running_background">后台继续运行</string>
+    <string name="leave_running_stop">停止并离开</string>
+
+    <!-- Settings -->
+    <string name="settings_title">设置</string>
+    <string name="settings_overlay">显示悬浮窗</string>
+    <string name="settings_overlay_desc">通过无障碍悬浮窗在其他应用上开始或停止计划</string>
+    <string name="settings_auto_check">启动时自动检查更新</string>
+    <string name="settings_auto_check_desc">启动时最多每 24 小时检查一次</string>
+    <string name="settings_interval">操作间隔（秒）</string>
+    <string name="settings_interval_desc">每个操作执行后的等待时间，范围 0–60 秒</string>
+    <string name="settings_long_press">长按时长（毫秒）</string>
+    <string name="settings_long_press_desc">lp 长按操作的默认持续时间，范围 100–10000 毫秒</string>
+    <string name="settings_reset">恢复默认</string>
+    <string name="settings_done">完成</string>
+    <string name="settings_invalid_interval">请输入 0–60 之间的数字</string>
+    <string name="settings_invalid_long_press">请输入 100–10000 之间的整数</string>
+    <string name="settings_defaults_restored">已恢复默认设置</string>
+
+    <!-- About -->
+    <string name="about_title">关于 NekoClick</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_description">NekoClick 是一个把鼠标 / 触屏操作编排成计划并重复执行的工具。安卓版使用无障碍服务执行点击、长按、滑动和导航操作。</string>
+    <string name="about_privacy_title">隐私说明</string>
+    <string name="about_privacy">应用不会读取屏幕内容，不会采集、上传或分享任何个人数据。计划仅保存在本机；检查更新时只会访问下方列出的公开更新源。</string>
+    <string name="about_update_sources_title">更新源</string>
+    <string name="about_plan_format_title">计划格式</string>
+    <string name="about_plan_format">cl(x,y) 单击 · dc(x,y) 双击 · lp(x,y) 长按 · sw(x1,y1,x2,y2,ms) 滑动 · dl(t) 延迟秒数 · bk() 返回 · hm() 主页 · rn() 最近任务\n多个操作以空格分隔。桌面端的 rc / mv / pd / rl 在安卓端会被跳过。</string>
+    <string name="about_license">仅用于自动化重复操作，请遵守目标应用的服务条款。</string>
+    <string name="about_close">关闭</string>
+
+    <!-- Import / export -->
+    <string name="import_success">已导入 %1$d 个操作</string>
+    <string name="import_success_skipped">已导入 %1$d 个操作，跳过安卓端不支持的操作：%2$s</string>
+    <string name="import_empty">文件中没有可导入的操作</string>
+    <string name="import_failed_title">导入失败</string>
+    <string name="import_read_failed">读取文件失败：%1$s</string>
+    <string name="import_parse_failed">计划内容有误，未导入任何操作。</string>
+    <string name="export_invalid_title">无法导出</string>
+    <string name="export_invalid_message">第 %1$d 步（%2$s）的参数不完整或格式不正确，请先修正。</string>
+    <string name="export_success">计划已导出</string>
+    <string name="export_failed">导出失败：%1$s</string>
+
+    <!-- Parser issues -->
+    <string name="parse_error_empty">计划内容为空</string>
+    <string name="parse_error_malformed">无法识别的内容：%1$s</string>
+    <string name="parse_error_unknown_operation">未知操作：%1$s</string>
+    <string name="parse_error_argument_count">操作 %1$s 需要 %2$d 个参数，实际 %3$d 个</string>
+    <string name="parse_error_invalid_argument">操作 %1$s 的参数无效：%2$s</string>
+    <string name="parse_issue_unsupported">%1$s（安卓端不支持）</string>
+    <string name="parse_issue_line">第 %1$d 处：%2$s</string>
+
+    <!-- Point picker -->
+    <string name="pick_point_title">拾取坐标</string>
+    <string name="pick_point_hint">移动手指选择坐标，松手确认</string>
+    <string name="pick_point_cancel_hint">按返回键取消</string>
+    <string name="pick_point_coordinates">X %1$d    Y %2$d</string>
+    <string name="pick_point_unavailable">无法打开取点界面</string>
+
+    <!-- Updates -->
+    <string name="update_check_title">检查更新</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_check_cancel">取消</string>
+    <string name="update_up_to_date">已是最新版本（%1$s）</string>
+    <string name="update_available_title">发现新版本 %1$s</string>
+    <string name="update_notes_empty">本次更新没有提供说明。</string>
+    <string name="update_notes_title">更新说明</string>
+    <string name="update_download_install">下载并安装</string>
+    <string name="update_open_release">打开发布页</string>
+    <string name="update_later">稍后</string>
+    <string name="update_downloading">正在下载 %1$d%%</string>
+    <string name="update_download_starting">正在连接下载服务器…</string>
+    <string name="update_downloaded_ready">安装包已下载，可点击“立即安装”。</string>
+    <string name="update_download_failed">下载失败：%1$s</string>
+    <string name="update_download_cancel">取消下载</string>
+    <string name="update_download_cancelled">下载已取消</string>
+    <string name="update_verify_failed">安装包校验失败（SHA-256 或大小不匹配），请重试</string>
+    <string name="update_install">立即安装</string>
+    <string name="update_install_permission_title">需要安装权限</string>
+    <string name="update_install_permission_message">Android 要求允许 NekoClick 安装未知来源应用。请前往系统设置授权，然后返回应用完成安装。</string>
+    <string name="update_install_permission_go">去设置</string>
+    <string name="update_install_permission_cancel">取消</string>
+    <string name="update_install_started">已调起系统安装程序</string>
+    <string name="update_install_failed">无法调起安装程序：%1$s</string>
+    <string name="update_install_failed_title">安装失败</string>
+    <string name="update_installer_unavailable">系统安装器不可用</string>
+    <string name="update_install_file_missing">安装包不存在，请重新下载</string>
+    <string name="update_no_apk">该版本没有提供安卓安装包，请打开发布页下载。</string>
+    <string name="update_check_failed_title">检查更新失败</string>
+    <string name="update_check_failed_message">所有更新源都不可用：\n%1$s</string>
+    <string name="update_auto_check_failed">自动检查更新失败，可手动重试</string>
+    <string name="update_source_error_http">HTTP %1$d</string>
+    <string name="update_source_error_https">更新地址不是 HTTPS</string>
+    <string name="update_source_error_timeout">连接超时</string>
+    <string name="update_source_error_network">网络错误</string>
+    <string name="update_source_error_parse">数据格式不正确</string>
+    <string name="update_source_failure">%1$s：%2$s</string>
+    <string name="update_download_error_https">下载地址不是 HTTPS</string>
+    <string name="update_download_error_http">下载服务器返回 HTTP %1$d</string>
+    <string name="update_download_error_size">下载大小与预期不符</string>
+    <string name="update_open_page_failed">无法打开发布页</string>
+    <string name="update_dialog_close">关闭</string>
+    <string name="update_source_github_api">GitHub API</string>
+    <string name="update_source_github_api_proxy">GitHub API（gh-proxy 镜像）</string>
+    <string name="update_source_jsdelivr">jsDelivr</string>
+    <string name="update_source_raw_proxy">raw.githubusercontent（gh-proxy 镜像）</string>
+    <string name="update_source_raw">raw.githubusercontent</string>
+</resources>
