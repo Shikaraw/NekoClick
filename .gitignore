@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# NekoClick — Git 忽略规则
+# ---------------------------------------------------------------------------
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+build/
+dist/
+
+# 打包产物
+release-out/
+*.spec.bak
+*.log
+
+# 安卓
+android/.gradle/
+android/local.properties
+android/**/build/
+android/.idea/
+android/*.iml
+android/captures/
+.cxx/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 本地工具链（不提交）
+.tools/
+*.zip
