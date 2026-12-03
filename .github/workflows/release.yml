@@ -32,8 +32,9 @@ jobs:
         shell: cmd
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File packaging\build_windows.ps1 -SkipTests > build-windows.log 2>&1
+          set "RC=%ERRORLEVEL%"
           type build-windows.log
-          if errorlevel 1 exit /b 1
+          exit /b %RC%
       - name: Upload Windows build log
         if: failure()
         uses: actions/upload-artifact@v4
