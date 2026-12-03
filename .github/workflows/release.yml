@@ -34,17 +34,19 @@ jobs:
           echo ==== ENV ==== > build-windows.log
           where python >> build-windows.log 2>&1
           python -V >> build-windows.log 2>&1
-          where pwsh >> build-windows.log 2>&1
-          dir packaging\build_windows.ps1 >> build-windows.log 2>&1
+          python -m PyInstaller --version >> build-windows.log 2>&1
           pwsh -NoProfile -File packaging\build_windows.ps1 -SkipTests >> build-windows.log 2>&1
           set "RC=%ERRORLEVEL%"
           echo ==== POWERSHELL EXIT=%RC% ==== >> build-windows.log
           type build-windows.log
-          if not "%RC%"=="0" (
-            echo ::error::Build failed with exit code %RC%
-            for /f "usebackq delims=" %%L in ("build-windows.log") do echo ::error::%%L
-          )
           exit /b %RC%
+      - name: Report Windows build failure
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path build-windows.log) {
+            Get-Content build-windows.log -Tail 30 | ForEach-Object { Write-Host "::error::$_" }
+          }
       - name: Upload Windows build log
         if: failure()
         uses: actions/upload-artifact@v4
