@@ -31,8 +31,13 @@ jobs:
       - name: Build installer
         shell: cmd
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File packaging\build_windows.ps1 -SkipTests > build-windows.log 2>&1
+          echo ==== ENV ==== > build-windows.log
+          where python >> build-windows.log 2>&1
+          python -V >> build-windows.log 2>&1
+          dir packaging\build_windows.ps1 >> build-windows.log 2>&1
+          powershell -NoProfile -ExecutionPolicy Bypass -File packaging\build_windows.ps1 -SkipTests >> build-windows.log 2>&1
           set "RC=%ERRORLEVEL%"
+          echo ==== POWERSHELL EXIT=%RC% ==== >> build-windows.log
           type build-windows.log
           exit /b %RC%
       - name: Upload Windows build log
@@ -42,6 +47,16 @@ jobs:
           name: windows-build-log
           path: build-windows.log
           if-no-files-found: ignore
+      - name: Publish Windows build log to summary
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path build-windows.log) {
+            "## Windows build log" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+            "``````" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+            Get-Content build-windows.log -Tail 120 | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+            "``````" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          }
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
