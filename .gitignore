@@ -20,11 +20,19 @@ dist/
 
 # 打包产物
 release-out/
+dist/
+build/
 *.spec.bak
 *.log
 
+# 发布流水线中间产物
+artifacts/
+stage/
+release-body.md
+
 # 安卓
 android/.gradle/
+android/.kotlin/
 android/local.properties
 android/**/build/
 android/.idea/
