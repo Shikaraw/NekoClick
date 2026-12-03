@@ -218,9 +218,9 @@ def _jsdelivr_path(raw_url: str) -> str:
 
 
 def download_urls(asset: ReleaseAsset) -> list[str]:
-    """资产下载候选：原始地址优先，再回退镜像。"""
-    urls = [asset.url]
-    urls.extend(mirror_urls(asset.url))
+    """资产下载候选：优先镜像（国内网络更稳），原始地址兜底。"""
+    urls = mirror_urls(asset.url)
+    urls.append(asset.url)
     return [url for url in urls if url]
 
 

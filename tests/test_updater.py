@@ -92,14 +92,15 @@ def test_mirror_urls_unknown_host():
     assert mirror_urls("https://example.com/file.zip") == []
 
 
-def test_download_urls_include_original_first():
+def test_download_urls_prefer_mirror_with_original_fallback():
     asset = ReleaseAsset(
         name="x.exe",
         url="https://github.com/Shikaraw/NekoClick/releases/download/v0.1.0/x.exe",
     )
     urls = download_urls(asset)
-    assert urls[0] == asset.url
-    assert len(urls) >= 2
+    assert urls[0].startswith("https://gh-proxy.com/https://github.com/")
+    assert urls[-1] == asset.url
+    assert len(urls) >= 3
 
 
 def test_build_sources_modes():
@@ -334,14 +335,13 @@ def test_download_uses_fallback_mirror(tmp_path):
         size=len(data),
         sha256=hashlib.sha256(data).hexdigest(),
     )
-    primary = asset.url
-    mirror = download_urls(asset)[1]
+    mirror = download_urls(asset)[0]
     opener, calls = make_opener({mirror: data})
     destination = tmp_path / "setup.exe"
     result = AssetDownloader(opener=opener).download(asset, destination)
     assert result == destination
     assert destination.read_bytes() == data
-    assert primary in calls and mirror in calls
+    assert mirror in calls
 
 
 def test_download_rejects_bad_checksum(tmp_path):
