@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nekoclick"
+description = "NekoClick — 轻量级自动鼠标点击器（Windows 桌面端 + Android 端）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-only" }
+authors = [{ name = "Shikaraw" }]
+keywords = ["automation", "autoclicker", "pyautogui", "tkinter", "android"]
+classifiers = [
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Desktop Environment",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "pyautogui>=0.9.54",
+    "Pillow>=9.0",
+]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "pyinstaller>=6.10",
+]
+
+[project.gui-scripts]
+nekoclick = "nekoclick.bootstrap:main"
+
+[project.urls]
+Homepage = "https://github.com/Shikaraw/NekoClick"
+Repository = "https://github.com/Shikaraw/NekoClick"
+Changelog = "https://github.com/Shikaraw/NekoClick/blob/main/CHANGELOG.md"
+Releases = "https://github.com/Shikaraw/NekoClick/releases"
+
+[tool.setuptools]
+packages = ["nekoclick", "nekoclick.core", "nekoclick.ui", "nekoclick.updater"]
+
+[tool.setuptools.dynamic]
+version = { attr = "nekoclick.version.__version__" }
+
+[tool.setuptools.package-data]
+nekoclick = ["resources/*"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["android", "build", "dist", "release-out"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.format]
+quote-style = "double"
