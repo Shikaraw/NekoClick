@@ -9,6 +9,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# 英文版 Windows 的默认控制台编码为 cp1252，Python 输出中文会抛
+# UnicodeEncodeError；统一强制 UTF-8，保证本地与 CI 行为一致。
+$env:PYTHONUTF8 = '1'
+$env:PYTHONIOENCODING = 'utf-8'
 $packaging = $PSScriptRoot
 $root = Split-Path -Parent $packaging
 Set-Location $root
