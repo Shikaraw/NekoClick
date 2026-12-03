@@ -1,0 +1,156 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  desktop:
+    name: Build Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        shell: powershell
+        run: .\packaging\build_windows.ps1 -SkipTests
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-installer
+          path: release-out/NekoClick-Setup-*.exe
+          if-no-files-found: error
+
+  android:
+    name: Build signed APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Assemble release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+      - name: Stage versioned APK
+        working-directory: android
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p ../stage
+          cp app/build/outputs/apk/release/app-release.apk "../stage/NekoClick-${VERSION}-android.apk"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: stage/*.apk
+          if-no-files-found: error
+
+  publish:
+    name: Create GitHub Release
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Resolve version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "准备发布 v$VERSION"
+
+      - name: Verify source version matches tag
+        run: |
+          SRC=$(python3 -c "import pathlib,re; print(re.search(r'__version__\s*=\s*\"([^\"]+)\"', pathlib.Path('nekoclick/version.py').read_text(encoding='utf-8')).group(1))")
+          echo "源码版本：$SRC，标签版本：$VERSION"
+          test "$SRC" = "$VERSION"
+
+      - name: Collect release assets
+        run: |
+          mkdir -p dist
+          cp artifacts/desktop-installer/*.exe dist/
+          cp artifacts/android-apk/*.apk dist/
+          ls -lh dist
+          (cd dist && sha256sum *.exe *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Generate update manifest
+        run: |
+          WIN=$(basename "$(ls dist/*.exe | head -1)")
+          APK=$(basename "$(ls dist/*.apk | head -1)")
+          NOTES="docs/release-notes-v${VERSION}.md"
+          python3 scripts/write_manifest.py \
+            --version "$VERSION" \
+            --windows "$WIN" --windows-path "dist/$WIN" \
+            --android "$APK" --android-path "dist/$APK" \
+            --notes-file "$NOTES" \
+            --output update/version.json
+
+      - name: Prepare release body
+        run: |
+          NOTES="docs/release-notes-v${VERSION}.md"
+          if [ -f "$NOTES" ]; then
+            cp "$NOTES" release-body.md
+          else
+            printf '## NekoClick v%s\n\n请查看仓库 CHANGELOG 了解更新内容。\n' "$VERSION" > release-body.md
+          fi
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: NekoClick v${{ env.VERSION }}
+          body_path: release-body.md
+          files: |
+            dist/*.exe
+            dist/*.apk
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false
+          make_latest: true
+
+      - name: Commit update manifest to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update/version.json
+          if git diff --cached --quiet; then
+            echo "更新清单无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore(release): 更新 v${VERSION} 更新清单 [skip ci]"
+          git push origin HEAD:main
