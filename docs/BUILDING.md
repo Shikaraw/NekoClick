@@ -58,17 +58,35 @@ export ANDROID_HOME=/path/to/android-sdk
 ./gradlew assembleRelease
 ```
 
-产物：`android/app/build/outputs/apk/release/app-release.apk`（签名取自 `keystore.properties`）。
+产物：`android/app/build/outputs/apk/release/app-release.apk`（签名由环境变量注入）。
 
 ### 签名
 
-仓库中的 `android/keystore/nekoclick-release.jks` 是**公开的 CI 签名密钥**，口令写在
-`android/keystore.properties`，任何人都能构建同签名 APK。它只用于让 CI 产物可连续升级，
-不提供任何安全保证。正式发布请：
+签名材料**不进入仓库**。CI 从 GitHub Actions Secrets 读取：
 
-1. 生成自己的密钥：`keytool -genkeypair -v -keystore my-release.jks -alias nekoclick ...`；
-2. 修改 `keystore.properties`（并妥善保管）；
-3. 之后所有版本必须使用同一密钥签名，否则用户无法覆盖安装。
+| Secret | 内容 |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | keystore 的 Base64（单行） |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore 口令 |
+| `ANDROID_KEY_ALIAS` | 密钥别名 |
+| `ANDROID_KEY_PASSWORD` | 密钥口令 |
+
+本地发布构建：
+
+```bash
+export NEKOCLICK_KEYSTORE_FILE=/secure/path/nekoclick-release.jks
+export NEKOCLICK_KEYSTORE_PASSWORD='...'
+export NEKOCLICK_KEY_ALIAS=nekoclick
+export NEKOCLICK_KEY_PASSWORD='...'
+cd android && ./gradlew assembleRelease
+```
+
+未配置这些变量时，release 构建会回退到 debug 签名并输出警告，产物**不能发布**。
+后续所有版本必须使用同一把密钥，否则用户只能卸载重装。
+
+> **安全事件：** v0.1.0 使用的 keystore 与口令曾随仓库公开，已永久作废。
+> v0.1.1 起使用全新密钥，证书 SHA-256 为
+> `D1:6C:8B:DC:F4:CE:26:04:B3:76:32:31:A5:58:92:62:6F:40:25:FA:BF:1F:DF:B1:D8:99:3C:3E:2E:54:FA:19`。
 
 ### 本地 SDK 配置
 
@@ -112,8 +130,8 @@ git push origin main --tags
 ## 更新清单生成（手动）
 
 ```powershell
-python scripts\write_manifest.py --version 0.1.0 `
-  --windows NekoClick-Setup-0.1.0.exe --windows-path release-out\NekoClick-Setup-0.1.0.exe `
-  --android NekoClick-0.1.0-android.apk --android-path release-out\NekoClick-0.1.0-android.apk `
-  --notes-file docs\release-notes-v0.1.0.md
+python scripts\write_manifest.py --version 0.1.1 `
+  --windows NekoClick-Setup-0.1.1.exe --windows-path release-out\NekoClick-Setup-0.1.1.exe `
+  --android NekoClick-0.1.1-android.apk --android-path release-out\NekoClick-0.1.1-android.apk `
+  --notes-file docs\release-notes-v0.1.1.md
 ```

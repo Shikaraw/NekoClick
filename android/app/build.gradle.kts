@@ -1,4 +1,3 @@
-import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -7,16 +6,22 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val keystorePropertiesFile = rootProject.file("keystore.properties")
-val keystoreProperties = Properties().apply {
-    if (keystorePropertiesFile.exists()) {
-        keystorePropertiesFile.inputStream().use { load(it) }
-    }
+// 签名材料只从环境变量读取，绝不提交到仓库。
+// CI 由 GitHub Actions Secrets 注入，本地发布构建也需自行设置。
+val releaseKeystorePath = System.getenv("NEKOCLICK_KEYSTORE_FILE")
+val releaseStorePassword = System.getenv("NEKOCLICK_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("NEKOCLICK_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("NEKOCLICK_KEY_PASSWORD")
+val releaseKeystoreReady =
+    listOf(releaseKeystorePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword)
+        .all { !it.isNullOrBlank() } && file(releaseKeystorePath!!).isFile
+
+if (!releaseKeystoreReady) {
+    logger.warn(
+        "未配置 release 签名环境变量（NEKOCLICK_KEYSTORE_*），" +
+            "release 构建会回退到 debug 签名，不能用于发布。"
+    )
 }
-val releaseKeystoreReady = keystorePropertiesFile.exists() &&
-    listOf("storeFile", "storePassword", "keyAlias", "keyPassword").all {
-        !keystoreProperties.getProperty(it).isNullOrBlank()
-    }
 
 android {
     namespace = "com.shikaraw.nekoclick"
@@ -26,17 +31,17 @@ android {
         applicationId = "com.shikaraw.nekoclick"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
     }
 
     signingConfigs {
         if (releaseKeystoreReady) {
             create("release") {
-                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
             }
         }
     }
@@ -52,7 +57,7 @@ android {
             signingConfig = if (releaseKeystoreReady) {
                 signingConfigs.getByName("release")
             } else {
-                // 其他开发者 clone 仓库但缺少 keystore.properties 时仍可构建（回退到 debug 签名）。
+                // 仅供本地调试；发布构建必须配置 NEKOCLICK_KEYSTORE_*。
                 signingConfigs.getByName("debug")
             }
         }

@@ -4,7 +4,7 @@ NekoClick 安卓版是桌面版 [NekoClick](../README.md) 的完整原生移植�
 通过 Android 无障碍服务（AccessibilityService）执行点击、双击、长按、滑动以及返回 / 主页 / 最近任务操作。
 
 - applicationId：`com.shikaraw.nekoclick`
-- 版本：`0.1.0`（versionCode 1）
+- 版本：`0.1.1`（versionCode 2）
 - 最低系统：Android 8.0（API 26），targetSdk / compileSdk 35
 - 界面：Material3、中文、支持深色模式
 
@@ -30,8 +30,7 @@ android/
 │   ├── update/      # 版本比较、更新源、JSON 解析、下载、FileProvider 安装
 │   └── ui/          # MainActivity、Compose 界面、设置/关于/更新对话框、取点 Activity
 ├── app/src/test/    # JVM 单元测试（计划解析、版本比较、更新 JSON、下载候选地址）
-├── keystore/        # 公开 CI 测试签名密钥
-├── keystore.properties
+├── keystore/        # 签名说明（不含密钥）
 └── README.md
 ```
 
@@ -72,7 +71,7 @@ sdk.dir=C\:\\Users\\<user>\\AppData\\Local\\Android\\Sdk
 ```
 
 产物：`android/app/build/outputs/apk/release/app-release.apk`。
-发布产物已复制到仓库根目录 `release-out/NekoClick-0.1.0-android.apk`（该目录被根 `.gitignore` 忽略，
+发布产物已复制到仓库根目录 `release-out/NekoClick-0.1.1-android.apk`（该目录被根 `.gitignore` 忽略，
 提交时需要单独保留或上传）。
 
 ### CI 构建（Linux）
@@ -97,19 +96,24 @@ CI 需要：
 
 ## 签名
 
-`android/keystore/nekoclick-release.jks` 是**公开的 CI / 测试签名密钥**，随仓库提交，方便任何 clone 和 CI
-直接产出已签名 APK：
+签名材料**不随仓库提交**。CI 通过 GitHub Actions Secrets 注入：
 
-- Alias：`nekoclick`
-- Store / Key password：见 `android/keystore.properties`
-- RSA 2048，有效期 10000 天
-- `CN=NekoClick, OU=Release, O=Shikaraw, C=CN`
+- `ANDROID_KEYSTORE_BASE64`：keystore 的 Base64（单行）
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
 
-`app/build.gradle.kts` 从 `keystore.properties` 读取签名配置；文件不存在时回退到 debug 签名，
-因此其他人 clone 后仍可 `assembleDebug` / `assembleRelease`（release 使用 debug 密钥）。
+`app/build.gradle.kts` 从 `NEKOCLICK_KEYSTORE_*` 环境变量读取；未配置时 release 构建回退到
+debug 签名并输出警告，**该产物不能发布**。详见 [`keystore/README.md`](keystore/README.md)。
 
-> 这不是生产密钥。正式发布前请替换为私有密钥，并在 CI 中通过 Secret 注入口令。详见
-> [`keystore/README.md`](keystore/README.md)。更换签名密钥会导致旧版本无法覆盖升级。
+当前发布证书 SHA-256：
+
+```text
+D1:6C:8B:DC:F4:CE:26:04:B3:76:32:31:A5:58:92:62:6F:40:25:FA:BF:1F:DF:B1:D8:99:3C:3E:2E:54:FA:19
+```
+
+> **v0.1.0 的旧密钥已泄露并永久作废。** v0.1.1 更换为新密钥，旧版用户必须先卸载再安装
+> （签名不同，系统会拒绝覆盖）。后续版本必须继续使用新密钥。
 
 ## 权限与隐私
 
@@ -217,4 +221,4 @@ cl(100,200) dl(0.5) sw(100,900,100,300,400) bk()
 
 ## 版本
 
-当前版本：**0.1.0**（versionCode 1）
+当前版本：**0.1.1**（versionCode 2）

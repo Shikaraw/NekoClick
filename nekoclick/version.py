@@ -9,7 +9,7 @@ APP_NAME = "NekoClick"
 APP_DESCRIPTION = "轻量级自动鼠标点击器"
 
 # 语义化版本：发布时只改这里，并同步 CHANGELOG.md / 打 tag
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 # GitHub 仓库（同时用于更新检查与发布页）
 GITHUB_OWNER = "Shikaraw"

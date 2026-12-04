@@ -16,13 +16,16 @@
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| Windows 10/11 | [`NekoClick-Setup-0.1.0.exe`](https://github.com/Shikaraw/NekoClick/releases/latest) | 安装程序，按用户安装，无需管理员权限 |
-| Android 8.0+ | [`NekoClick-0.1.0-android.apk`](https://github.com/Shikaraw/NekoClick/releases/latest) | 已签名 APK，需开启无障碍服务 |
+| Windows 10/11 | [`NekoClick-Setup-0.1.1.exe`](https://github.com/Shikaraw/NekoClick/releases/latest) | 安装程序，按用户安装，无需管理员权限 |
+| Android 8.0+ | [`NekoClick-0.1.1-android.apk`](https://github.com/Shikaraw/NekoClick/releases/latest) | 已签名 APK，需开启无障碍服务 |
+
+> **从 v0.1.0 升级的安卓用户请注意：** v0.1.1 更换了签名密钥（旧密钥已泄露作废），
+> 无法直接覆盖安装。请先卸载 v0.1.0，再安装 v0.1.1；卸载会清除应用内保存的计划，请提前导出。
 
 发布页同时提供 `SHA256SUMS.txt`，下载后可校验：
 
 ```powershell
-Get-FileHash .\NekoClick-Setup-0.1.0.exe -Algorithm SHA256
+Get-FileHash .\NekoClick-Setup-0.1.1.exe -Algorithm SHA256
 ```
 
 > 安装包未购买代码签名证书，Windows SmartScreen 可能提示「未知发布者」；请以发布页提供的 SHA-256 为准。
@@ -52,7 +55,7 @@ Get-FileHash .\NekoClick-Setup-0.1.0.exe -Algorithm SHA256
 
 ## 快速开始（Windows）
 
-1. 运行 `NekoClick-Setup-0.1.0.exe`，按向导完成安装（默认安装到 `%LOCALAPPDATA%\Programs\NekoClick`）。
+1. 运行 `NekoClick-Setup-0.1.1.exe`，按向导完成安装（默认安装到 `%LOCALAPPDATA%\Programs\NekoClick`）。
 2. 启动后选择操作类型，填写 X / Y 或延迟秒数。
 3. 点击行尾「◎」或顶部「获取坐标」，鼠标停在目标处，静止 1 秒后点击「使用此坐标」。
 4. 点击「添加操作」编排更多步骤，点击「执行」运行一次，或「重复执行」循环多轮。
@@ -130,7 +133,7 @@ powershell -ExecutionPolicy Bypass -File packaging\build_windows.ps1
 ```
 
 安装程序需要 [Inno Setup 6](https://jrsoftware.org/isinfo.php)（`winget install JRSoftware.InnoSetup`），
-产物输出到 `release-out\NekoClick-Setup-0.1.0.exe`。
+产物输出到 `release-out\NekoClick-Setup-0.1.1.exe`。
 
 ### 安卓端
 
@@ -142,8 +145,9 @@ cd android
 # 产物：app/build/outputs/apk/release/app-release.apk
 ```
 
-签名配置读取 `android/keystore.properties`，仓库内附带的密钥仅用于公开 CI 构建；
-正式发布请替换为自己的密钥，详见 [`android/README.md`](android/README.md)。
+签名材料**不随仓库提交**，构建时从环境变量 `NEKOCLICK_KEYSTORE_FILE /
+NEKOCLICK_KEYSTORE_PASSWORD / NEKOCLICK_KEY_ALIAS / NEKOCLICK_KEY_PASSWORD`
+读取；CI 使用 GitHub Actions Secrets，详见 [`android/keystore/README.md`](android/keystore/README.md)。
 
 ### 发布流程
 

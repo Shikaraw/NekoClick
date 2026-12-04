@@ -130,4 +130,5 @@ tag 固定为 `v<version>`（例如 `v0.1.0`），Release 标题为 `NekoClick v
 4. GitHub Actions 自动完成：构建安装程序与 APK → 生成 `SHA256SUMS.txt` → 重新生成 `update/version.json` →
    创建 Release → 将清单提交回 `main`。
 
-> 注意：安卓端升级安装要求 APK 签名一致，请妥善保管 `android/keystore/nekoclick-release.jks`。
+> 注意：安卓端升级安装要求 APK 签名一致。签名材料只保存在 GitHub Actions Secrets 与本地安全目录，
+> 不得提交到仓库。v0.1.0 使用的密钥已泄露作废，v0.1.1 起使用新密钥；从 v0.1.0 升级必须先卸载旧版。

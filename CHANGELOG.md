@@ -3,6 +3,28 @@
 本项目的版本号以 `nekoclick/version.py` 为唯一事实来源，发布时打同名 tag（例如 `v0.1.0`）。
 `0.1.0` 是 NekoClick 重启版本号体系后的**首个公开版本**，取代此前的内部 1.2.x 系列。
 
+## 0.1.1 — 安全更新：轮换安卓签名密钥
+
+**建议所有用户升级。** 本版本不包含功能变更，重点是修复签名密钥泄露。
+
+### 安全
+
+- 移除仓库中的 Android keystore、`keystore.properties` 及文档中的口令
+  （GitGuardian 于 2026-12-04 报告 Keystore Password 泄露）
+- CI 改为从 GitHub Actions Secrets 读取签名材料：
+  `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` /
+  `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`
+- 生成并启用全新 RSA 4096 发布密钥，证书 SHA-256：
+  `D1:6C:8B:DC:F4:CE:26:04:B3:76:32:31:A5:58:92:62:6F:40:25:FA:BF:1F:DF:B1:D8:99:3C:3E:2E:54:FA:19`
+- 发布流水线新增签名校验，证书不匹配时拒绝发布
+- 新增 `.gitignore` 规则，禁止 `*.jks`、`*.keystore`、`keystore.properties` 入库
+
+### 升级说明
+
+- **Android v0.1.0 → v0.1.1 无法覆盖安装**（签名不同）。请先导出计划，卸载 v0.1.0 后再安装 v0.1.1。
+- Windows 版可直接覆盖安装，无需卸载。
+- v0.1.0 使用的旧密钥永久作废，请勿再下载或分发旧 APK。
+
 ## 0.1.0 — 首个公开版本
 
 首个同时提供 Windows 安装程序与 Android APK 的版本。

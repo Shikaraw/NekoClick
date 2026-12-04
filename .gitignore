@@ -40,6 +40,12 @@ android/*.iml
 android/captures/
 .cxx/
 
+# 签名材料绝不入库
+*.jks
+*.keystore
+android/keystore.properties
+android/keystore/*.b64
+
 # 编辑器 / 系统
 .vscode/
 .idea/

@@ -94,11 +94,34 @@ jobs:
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
       - uses: gradle/actions/setup-gradle@v4
+      - name: Configure APK signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" \
+            && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD" \
+            || { echo "::error::缺少 Android 签名 Secrets（ANDROID_KEYSTORE_*）"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/nekoclick-release.jks"
+          {
+            echo "NEKOCLICK_KEYSTORE_FILE=$RUNNER_TEMP/nekoclick-release.jks"
+            echo "NEKOCLICK_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "NEKOCLICK_KEY_ALIAS=$KEY_ALIAS"
+            echo "NEKOCLICK_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
       - name: Assemble release APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
+      - name: Verify APK signature
+        working-directory: android
+        run: |
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | tee signer.txt
+          grep -Fi "D1:6C:8B:DC:F4:CE:26:04:B3:76:32:31:A5:58:92:62:6F:40:25:FA:BF:1F:DF:B1:D8:99:3C:3E:2E:54:FA:19" signer.txt
       - name: Stage versioned APK
         working-directory: android
         run: |
